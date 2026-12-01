@@ -42,9 +42,16 @@ const MONTHLY_FIRMS = [
 ];
 const QUARTERLY_FIRMS = ["Dušek Jaroslav", "Janda Petr", "Jandová Jana", "Mušková Dana", "Pavlíček Dušan"];
 const QUARTER_MONTHS = [4, 7, 10, 1];
-// Seznam měsíčních plátců (m = měsíc podání). Pan Drbohlav končí od přiznání za 10/2026, tj. od podání v 11/2026
-const monthlyFor = (m, y) => MONTHLY_FIRMS.filter(f => !(f === "Drbohlav Jakub, Ing." && y*12+m >= 2026*12+11));
-const ALL_FIRMS_TAX = [...MONTHLY_FIRMS, ...QUARTERLY_FIRMS.filter(f => f !== "Mušková Dana")].sort((a, b) => a.localeCompare(b, "cs"));
+// Firmy, které končí: měsíc PODÁNÍ, od kterého už se nezobrazují (přiznání za 10/2026 = podání v 11/2026)
+const FIRM_END = {
+  "Drbohlav Jakub, Ing.": { y: 2026, m: 11 },
+  "VF Electric s.r.o.": { y: 2026, m: 11 },
+};
+// Seznam měsíčních plátců platný pro daný měsíc podání
+const monthlyFor = (m, y) => MONTHLY_FIRMS.filter(f => !(FIRM_END[f] && y*12+m >= FIRM_END[f].y*12+FIRM_END[f].m));
+// Daňové přiznání za rok 2026: bez Muškové Dany a bez VF Electric (účetnictví předáno)
+const TAX_EXCLUDE = ["Mušková Dana", "VF Electric s.r.o."];
+const ALL_FIRMS_TAX = [...MONTHLY_FIRMS, ...QUARTERLY_FIRMS].filter(f => !TAX_EXCLUDE.includes(f)).sort((a, b) => a.localeCompare(b, "cs"));
 
 const INITIAL_TASKS = [
   { id: 1, date: "2026-06-16", title: "Building Projects a.s. – připravit doklady pro kontrolu VZP", done: false, category: "účetnictví" },
